@@ -1,0 +1,339 @@
+﻿BANGALORE INSTITUTE OF TECHNOLOGY
+An Autonomous Institution under VTU
+K. R. Road, V. V. Pura, Bengaluru - 560 004.
+
+
+ Description: C:\Users\Abhilash\Desktop\thumbnail.aspx.jpg 
+
+Department of Computer Science & Engineering
+
+
+Community Project / Societal Project (Project - Based Learning)
+
+
+Project Synopsis (1BCP308)
+
+
+III – Sem
+2026 - 2027 (ODD)
+
+
+PROJECT GROUP:
+
+
+
+
+Sl. No.
+	U. S. N. 
+	Name
+	Sec.
+	Email - Id
+	Phone No.
+	Signature
+	1
+
+
+	1BI25CS103
+	Jayashree C.
+	CSE-2
+	jayashreec874@gmail.com
+	9964266629
+	
+
+	2
+	1BI25CS107
+	Kenchannagari Sowndarya
+	CSE-2
+	sowndarya.kcs@gmail.com
+	6303404099
+	
+
+	3
+	1BI25CS093
+	Harini Balasubramani
+	CSE-2
+	mail2harinib@gmail.com
+	8088721964
+	
+
+	4
+	1BI25CS098
+	Hemapriya B. S.
+	CSE-2
+	hemap2813@gmail.com
+	9019121377
+	
+
+	
+
+
+
+PROJECT DETAILS:
+
+
+
+
+Title:
+	Community Water Quality Reporting and Awareness portal
+	
+
+
+
+
+
+
+
+
+
+
+
+CONTENTS
+
+
+Sl.
+No.
+	Topic
+	Page No.
+	1.
+	Abstract
+	2
+	2.
+
+
+	Introduction
+	3
+	3.
+
+
+	Problem Statement
+	4
+	4.
+
+
+	Interaction with Stakeholders/Surveys
+	5 - 6
+	5.
+
+
+	Data Collection
+	7 - 9
+	6.
+
+
+	Objectives
+	9
+	7.
+
+
+	References
+	10
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ABSTRACT
+Water quality plays a vital role in maintaining public health, environmental sustainability and the overall well-being of communities. However, increasing levels of water pollution caused by industrial waste, domestic sewage, agricultural runoff and improper waste disposal have created serious challenges in ensuring access to safe and clean water. In many regions, the absence of an efficient reporting mechanism results in delayed identification and resolution of water-related issues. To address this problem, a digital solution is required that enables citizens to actively participate in monitoring and reporting water quality concerns.
+The Community Water Quality Reporting and Awareness Portal is a web-based software application developed to provide a centralized platform for reporting, managing and tracking water quality issues within a community. Through the portal, users can register, log in, submit complaints regarding contaminated water sources, upload images as evidence and monitor the status of their reports. The system also allows administrators to verify complaints, manage reports and take appropriate actions based on the submitted information. This approach promotes transparency and improves communication between citizens and local authorities.
+The proposed system is developed using HTML, CSS and JavaScript for designing an interactive and user-friendly interface, Python Flask for implementing back-end functionality and application logic and SQLite for efficient database management. In addition to reporting features, the portal includes educational resources, awareness campaigns and information on water conservation practices. By encouraging community participation and providing real-time access to information, the system contributes to improved water resource management, environmental protection and public awareness regarding water quality issues.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INTRODUCTION
+Water quality refers to the physical, chemical and biological characteristics of water that determine its suitability for various purposes such as drinking, agriculture, industrial use and aquatic life. Good water quality means that water is free from harmful pollutants, contaminants and disease-causing microorganisms, making it safe for human consumption and environmental sustainability. Factors such as pH level, turbidity, dissolved oxygen, temperature and the presence of harmful substances are commonly used to assess water quality. Maintaining water quality is essential for protecting public health, preserving ecosystems and supporting economic development.
+Water quality reporting is the process of identifying, documenting and communicating issues related to water pollution, contamination, leakage, waste disposal and other factors that may affect the safety and usability of water resources. Effective reporting enables authorities and environmental agencies to monitor water conditions, investigate problems and take corrective actions promptly. Community participation in reporting water-related issues plays a significant role in ensuring timely detection of environmental hazards and improving the management of water resources.
+Water is one of the most valuable natural resources and is essential for human survival, agriculture, industry and ecosystem balance. Despite its importance, water pollution has become a major environmental concern due to rapid urbanization, industrial development, agricultural activities and improper waste management practices. Therefore, effective monitoring and timely reporting of water quality issues are necessary to ensure the availability of safe and clean water for present and future generations.
+The Community Water Quality Reporting and Awareness Portal is developed as a web-based software solution that enables community members to actively participate in reporting and monitoring water quality issues. The portal provides a centralized platform where users can report incidents such as water contamination, unusual color or odor, drainage leakage and illegal waste disposal. Users can submit complaints, upload supporting images and track the status of their reports. This collaborative approach helps authorities and environmental organizations respond faster and more effectively to water-related problems.
+
+
+
+
+
+
+PROBLEM STATEMENT
+To design and develop a web-based portal for citizens to report drinking water issues, record simple water quality observations and provide awareness on safe water practices through educational resources.
+
+
+Input:
+The system accepts the following inputs from users:
+* User registration details (Name, Email, Password, Contact Number).
+* Description of water-related issues (contamination, odor, discoloration, leakage, waste dumping and observations etc.).
+* Images or photographs of affected water sources.
+Output:
+The system produces the following outputs:
+* Digital reporting and storage of water quality complaints.
+* Complaint acknowledgment with unique report ID.
+* Real-time complaint status tracking (Pending, Under Review, Resolved).
+* Water quality observation records for community reference.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INTERACTION WITH STAKEHOLDERS/SURVEYS
+Our project team interacted with BWSSB associate engineers, field officials, local residents and community representatives to understand water-quality issues, complaint-handling procedures and communication gaps. We collected feedback and observations to identify user needs and determine suitable features for the proposed portal.
+
+
+Stakeholder 1
+Name: Ningamma
+Designation: Field Water-Service Staff
+Locality: J. P. Nagar 3, near the water tank, Kothnur, 8th Phase, Bengaluru
+Stakeholder Insights: Residents encounter muddy or discoloured water, unpleasant smells, visible particles and irregular water supply. Reporting difficulties and uncertainty about whom to contact can delay communication. 
+The interaction highlighted the need for simple complaint registration process that enables residents to report water-quality issues with accurate location details and supporting evidence.
+
+
+Stakeholder 2
+Name: Akshay
+Designation: Water Supply Operations Assistant
+Locality: Kothur Dinne GLR premises, JP Nagar 8th Phase, Bengaluru 
+Stakeholder Insights: Identifying the number of affected households and the exact location can help officials assess the extent of a water-quality issue. Residents should be able to report unusual smells even when water appears clear.
+The interaction emphasised the importance of identifying complaints affecting multiple households, tracking their progress and improving communication between residents and the concerned authorities.
+
+
+Stakeholder 3
+Name: Vikas D. S.
+Designation: Technical Support Staff
+Locality: Kudlu, Bengaluru
+Stakeholder Insights: Residents should be able to report sediment, discolouration, unusual smells and other suspected water-quality issues and be able to provide photographs. Since clear-looking water is not necessarily safe to drink, public awareness about appropriate water testing is essential. 
+The interaction highlighted the need to document recurring water-quality concerns, allow complaints without mandatory photographs and educate residents about the importance of proper water testing.
+
+
+Survey Response Data
+  
+
+The survey highlights key challenges related to drinking water supply, quality awareness and access to water-testing information. Most respondents reported occasional water-supply issues, while many were unaware of whether their drinking water had undergone laboratory testing. The findings emphasize the need for improved public awareness, transparent communication and an accessible platform for reporting water-related concerns. These insights support the development of our Community Water Quality Reporting and Awareness Portal, which aims to encourage community participation, facilitate complaint reporting and promote safe drinking water through awareness and information sharing.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DATA COLLECTION
+Water quality is an important public-health concern in Bengaluru because households depend on different sources, including treated Cauvery water, borewells, private tankers and stored water. Regular testing is necessary to identify contamination and ensure that drinking water meets the applicable safety standards. 
+In May 2024, the Bruhat Bengaluru Mahanagara Palike (BBMP) undertook drinking-water quality testing. A report published in June 2024 recorded the following results.
+Table 1: sampling points  
+This table lists the 15 locations (S1–S15) where water samples were collected across Bangalore, including Koramangala, Adugodi, BTM Layout, Tavarekere, J.P. Nagar, Jayanagar and Byrasandra. Samples came from varied sources such as public borewells, houses, a food mess, police quarters and a school. Covering both residential and public sites gives a realistic picture of what different communities actually drink. For the portal, this table provides the location master data that links each water report to a specific area.
+
+
+
+
+Table 2: Standards for drinking water  
+This table sets the benchmark limits for 15 water-quality parameters under three standards: IS 10500 (India), WHO, and ICMR. Parameters include pH, TDS, hardness, chloride, fluoride, sulphate and nitrate. For example, IS 10500 allows 500 mg/L TDS and 250 mg/L chloride, while WHO allows up to 1000 mg/L TDS. These limits are the reference against which every sample result is judged. The portal can use them as threshold values to automatically flag water as safe or unsafe.
+
+
+Table 3: Results of Physico-Chemical Analysis of Water Samples
+This table reports the measured values for each sample (S-1 to S-15), including pH, electrical conductivity, TDS, dissolved oxygen, BOD, COD, alkalinity, hardness, calcium, magnesium, sodium, potassium and chloride. Most samples have a near-neutral pH of about 7.2–8.2, but S-2 stands out with very high conductivity (2850 µS/cm), TDS (1910 mg/L), and sodium (505 mg/L). Comparing these values with Table 2 shows which locations exceed permissible limits. This is the core dataset the portal will display, compare and use for community awareness.  
+The data collected from locations across Bangalore, compared against IS 10500, WHO, and ICMR standards, shows that most samples fall within acceptable limits, while a few exceed permissible values for some parameters. These findings highlight the need for regular monitoring and the portal can turn this data into clear, location-wise reports that keep communities informed and aware.
+
+
+
+
+OBJECTIVES
+* To identify common drinking water-related issues, interact with BWSSB officials and local residents to understand existing complaint reporting procedures, challenges and community awareness regarding water quality.
+* To develop the user interface of the portal, including home page, login page, complaint submission forms, water quality observation page, complaint tracking interface and administrator dashboard.
+* To develop the backend of the portal, including user authentication, complaint management, database operations and administrator-side operations.
+* To integrate the developed frontend interfaces with backend functionalities and to connect with the database to establish proper data communication.
+* To validate the integrated portal, storage, retrieval, updating of water quality complaints of reported water quality issues.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+REFERENCES
+[1] S. K. Maurya, K. Agrawal, S. Jain, M. Goyal, Y. R. Shahare, and Shally, "An Intelligent IoT-Based System for Water Body Monitoring and Restoration," in Proc. IEEE 6th Int. Conf. Computing, Power, and Communication Technologies (IC2PCT), 2026. [Online]. Available: https://ieeexplore.ieee.org/document/11584485
+[2] R. Singh, A. Yadav, C. Jayant, A. Yadav, T. Kumar, and D. Garg, "Health Monitoring and Early Warning System for Water-Borne Diseases in Rural Areas," in Proc. Int. Conf. NextGen Data Science and Analytics (ICNDSA), 2026. [Online]. Available: https://ieeexplore.ieee.org/document/11652145
+[3] M. Gowshika, A. K., and S. M., "Smart Digital Application for Gram Panchayat-Driven Rural Water Supply Management," in Proc. 8th Int. Conf. Intelligent Sustainable Systems (ICISS), 2026. [Online]. Available: https://ieeexplore.ieee.org/document/11453803
+[4] "A Crowdsourced Urban Issue Reporting System for Bengaluru: Ooru Alert," in Proc. 4th Int. Conf. Intelligent Data Communication Technologies and Internet of Things (IDCIoT), 2026. [Online]. Available: https://ieeexplore.ieee.org/abstract/document/11455709
+[5] "An Artificial Intelligence-Based Framework for Automated Civic Issue Reporting and Resolution," in Proc. Int. Conf. Signal, Systems, and Computing for Next-Gen Automation, 2026. [Online]. Available: https://ieeexplore.ieee.org/abstract/document/115468305
+[6] M. Gowshika, A. K., and S. M., "Smart Digital Application for Gram Panchayat-Driven Rural Water Supply Management," in Proc. 8th Int. Conf. Intelligent Sustainable Systems (ICISS), 2026. [Online]. Available: https://ieeexplore.ieee.org/document/11453803
+[7] P. Prabu, S. Sandhya, R. Sivaprakash, R. Anbarasan, A. Hariharasuthan, and S. Karthikeyan, "Cloud-Integrated IoT System for Real-Time Monitoring and Early Detection of Water Quality Degradation," in Proc. 9th Int. Conf. I-SMAC (IoT in Social, Mobile, Analytics and Cloud), 2025. [Online]. Available: https://ieeexplore.ieee.org/document/11597611
+[8] "Assessing Variations in Water Quality Parameters: An Analysis of Variance Study for Environmental Monitoring," IEEE, 2024. [Online]. Available: https://ieeexplore.ieee.org/abstract/document/10750656
+[9] "Water Quality Monitoring and Control in Urban Areas in Real-Time via IoT and Mobile Applications," in Proc. 3rd Int. Conf. Artificial Intelligence for Internet of Things (AIIoT), 2024. [Online]. Available: https://ieeexplore.ieee.org/abstract/document/10574594

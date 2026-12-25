@@ -1,0 +1,10 @@
+{
+  "name": "Remix Bangalore Water Quality Portal",
+  "description": "A professional civic-tech dashboard providing water safety data, locality monitoring, and issue reporting for Bangalore residents.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,429 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default deny everything not explicitly permitted
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Minimal Database-Scope Auth Primitives (stay well within compiler complexity budget)
+    function isSignedIn() {
+      return request.auth != null &&
+        request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isVerifiedUser() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(id) {
+      return id is string && id.size() >= 5 && id.size() <= 160 && id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isTeamMemberEmail(email) {
+      return email is string && email.lower() in [
+        'jayashreec874@gmail.com',
+        'mail2harinib@gmail.com',
+        'hemap2813@gmail.com',
+        'sowndarya.kcs@gmail.com'
+      ];
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email is string &&
+        isTeamMemberEmail(request.auth.token.email);
+    }
+
+    // 1. Private User Profiles (PII Isolated)
+    match /users/{userId} {
+      function isValidUser(d) {
+        return d.keys().hasAll(['uid', 'displayName', 'email', 'localityId', 'role', 'createdAt', 'updatedAt']) &&
+          d.keys().hasOnly(['uid', 'displayName', 'email', 'phone', 'localityId', 'role', 'createdAt', 'updatedAt']) &&
+          d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128 &&
+          d.displayName is string && d.displayName.size() >= 2 && d.displayName.size() <= 80 &&
+          d.email is string && d.email.size() >= 5 && d.email.size() <= 160 &&
+          (!('phone' in d) || (d.phone is string && d.phone.size() <= 20)) &&
+          d.localityId is string && d.localityId.size() >= 1 && d.localityId.size() <= 64 &&
+          d.role in ['citizen', 'admin'] &&
+          d.createdAt is timestamp &&
+          d.updatedAt is timestamp;
+      }
+
+      allow get: if isValidId(userId) && ((request.auth != null && request.auth.uid == userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUser(request.resource.data) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.role == 'citizen' &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUser(request.resource.data) &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.email == resource.data.email &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time && (
+          (
+            request.auth.uid == userId &&
+            request.resource.data.role == resource.data.role &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'phone', 'localityId', 'updatedAt'])
+          ) || (
+            isAdmin() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'phone', 'localityId', 'role', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // 2. Legacy Admin Registry (Read/Delete by team admins only; team emails govern admin access)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && ((request.auth != null && request.auth.uid == userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if false;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 2b. Legacy Officials Collection (Read/Delete by team admins only; new external officials blocked)
+    match /officials/{emailId} {
+      allow get: if isValidEmailId(emailId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if false;
+      allow delete: if isAdmin() && isValidEmailId(emailId);
+    }
+
+    // 3. Public Community Water Complaints (No PII on parent doc; phone/altPhone/email/address isolated below)
+    match /complaints/{complaintId} {
+      function isValidComplaint(d) {
+        return d.keys().hasAll([
+            'referenceCode', 'authorId', 'reporterName', 'localityId', 'localityName',
+            'category', 'urgency', 'waterSource', 'affectedHouseholds', 'description',
+            'status', 'visibility', 'createdAt', 'updatedAt'
+          ]) &&
+          d.keys().hasOnly([
+            'referenceCode', 'authorId', 'reporterName', 'localityId', 'localityName',
+            'taluk', 'district', 'category', 'assignedDepartment', 'urgency', 'waterSource',
+            'affectedHouseholds', 'description', 'evidenceNote', 'status', 'adminNotes',
+            'visibility', 'createdAt', 'updatedAt'
+          ]) &&
+          d.referenceCode is string && d.referenceCode.size() >= 6 && d.referenceCode.size() <= 32 &&
+          d.authorId is string && d.authorId.size() >= 1 && d.authorId.size() <= 128 &&
+          d.reporterName is string && d.reporterName.size() >= 2 && d.reporterName.size() <= 80 &&
+          d.localityId is string && d.localityId.size() >= 1 && d.localityId.size() <= 64 &&
+          d.localityName is string && d.localityName.size() >= 2 && d.localityName.size() <= 80 &&
+          (!('taluk' in d) || (d.taluk is string && d.taluk.size() >= 2 && d.taluk.size() <= 80)) &&
+          (!('district' in d) || (d.district is string && d.district.size() >= 2 && d.district.size() <= 80)) &&
+          d.category is string && d.category.size() >= 3 && d.category.size() <= 80 &&
+          (!('assignedDepartment' in d) || (d.assignedDepartment is string && d.assignedDepartment.size() >= 2 && d.assignedDepartment.size() <= 100)) &&
+          d.urgency in ['low', 'medium', 'high'] &&
+          d.waterSource is string && d.waterSource.size() >= 2 && d.waterSource.size() <= 64 &&
+          d.affectedHouseholds is int && d.affectedHouseholds >= 1 && d.affectedHouseholds <= 5000 &&
+          d.description is string && d.description.size() >= 15 && d.description.size() <= 5000 &&
+          (!('evidenceNote' in d) || (d.evidenceNote is string && d.evidenceNote.size() <= 300)) &&
+          d.status in ['Pending', 'Under Review', 'Resolved'] &&
+          (!('adminNotes' in d) || (d.adminNotes is string && d.adminNotes.size() <= 500)) &&
+          d.visibility == 'public' &&
+          d.createdAt is timestamp &&
+          d.updatedAt is timestamp;
+      }
+
+      allow get: if isValidId(complaintId) && (
+        resource.data.visibility == 'public' ||
+        (request.auth != null && resource.data.authorId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.visibility == 'public' ||
+        (request.auth != null && resource.data.authorId == request.auth.uid) ||
+        isAdmin();
+      allow create: if isValidId(complaintId) &&
+        isValidComplaint(request.resource.data) &&
+        (
+          (isSignedIn() && request.resource.data.authorId == request.auth.uid) ||
+          (request.auth == null && request.resource.data.authorId == 'guest_citizen')
+        ) &&
+        request.resource.data.reporterName.matches('^[A-Za-z ]+$') &&
+        'taluk' in request.resource.data &&
+        'district' in request.resource.data &&
+        'assignedDepartment' in request.resource.data &&
+        request.resource.data.description.size() >= 15 &&
+        request.resource.data.status == 'Pending' &&
+        !('adminNotes' in request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(complaintId) &&
+        isValidComplaint(request.resource.data) &&
+        request.resource.data.referenceCode == resource.data.referenceCode &&
+        request.resource.data.authorId == resource.data.authorId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time && (
+          (
+            isAdmin() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'localityId', 'localityName', 'category', 'assignedDepartment',
+              'urgency', 'waterSource', 'affectedHouseholds', 'description',
+              'evidenceNote', 'status', 'adminNotes', 'updatedAt'
+            ])
+          ) || (
+            request.auth.uid == resource.data.authorId &&
+            resource.data.status == 'Pending' &&
+            request.resource.data.status == 'Pending' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['description', 'affectedHouseholds', 'evidenceNote', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(complaintId) && isAdmin();
+
+      // 3a. Master Gate + Atomicity Guarantee PII Subcollection (phone, altPhone, email, address)
+      match /privateContact/{contactId} {
+        function isValidPrivateContact(d) {
+          return d.keys().hasAll(['authorId', 'phone', 'email', 'address', 'createdAt']) &&
+            d.keys().hasOnly(['authorId', 'phone', 'altPhone', 'email', 'address', 'contactInfo', 'createdAt']) &&
+            d.authorId is string && d.authorId.size() >= 1 && d.authorId.size() <= 128 &&
+            d.phone is string && d.phone.size() == 10 && d.phone.matches('^[0-9]{10}$') &&
+            (!('altPhone' in d) || (d.altPhone is string && d.altPhone.size() == 10 && d.altPhone.matches('^[0-9]{10}$'))) &&
+            d.email is string && d.email.size() >= 5 && d.email.size() <= 160 &&
+            d.address is string && d.address.size() >= 5 && d.address.size() <= 300 &&
+            (!('contactInfo' in d) || (d.contactInfo is string && d.contactInfo.size() <= 200)) &&
+            d.createdAt is timestamp;
+        }
+
+        allow get: if isValidId(complaintId) && isValidId(contactId) && request.auth != null && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/complaints/$(complaintId)) &&
+            get(/databases/$(database)/documents/complaints/$(complaintId)).data.authorId == request.auth.uid
+          )
+        );
+        allow list: if false;
+        allow create: if isValidId(complaintId) &&
+          contactId == 'details' &&
+          isValidPrivateContact(request.resource.data) &&
+          request.resource.data.createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/complaints/$(complaintId)) &&
+          (
+            (
+              isSignedIn() &&
+              request.resource.data.authorId == request.auth.uid &&
+              getAfter(/databases/$(database)/documents/complaints/$(complaintId)).data.authorId == request.auth.uid
+            ) || (
+              request.auth == null &&
+              request.resource.data.authorId == 'guest_citizen' &&
+              getAfter(/databases/$(database)/documents/complaints/$(complaintId)).data.authorId == 'guest_citizen'
+            )
+          );
+        allow update: if isAdmin() &&
+          isValidId(complaintId) &&
+          contactId == 'details' &&
+          isValidPrivateContact(request.resource.data) &&
+          request.resource.data.authorId == resource.data.authorId &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'altPhone', 'email', 'address', 'contactInfo']);
+        allow delete: if isValidId(complaintId) && isValidId(contactId) && isAdmin();
+      }
+
+      // 3b. Evidence Photos Subcollection (Compressed thumbnails visible to reporter & officials)
+      match /photos/{photoId} {
+        function isValidPhoto(d) {
+          return d.keys().hasAll(['authorId', 'fileName', 'dataUrl', 'createdAt']) &&
+            d.keys().hasOnly(['authorId', 'fileName', 'dataUrl', 'createdAt']) &&
+            d.authorId is string && d.authorId.size() >= 1 && d.authorId.size() <= 128 &&
+            d.fileName is string && d.fileName.size() >= 1 && d.fileName.size() <= 120 &&
+            d.dataUrl is string && d.dataUrl.size() >= 22 && d.dataUrl.size() <= 220000 &&
+            d.dataUrl[0:11] == 'data:image/' &&
+            d.createdAt is timestamp;
+        }
+
+        allow get: if isValidId(complaintId) && photoId in ['photo_1', 'photo_2', 'photo_3', 'photo_4'] && request.auth != null && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/complaints/$(complaintId)) &&
+            get(/databases/$(database)/documents/complaints/$(complaintId)).data.authorId == request.auth.uid
+          )
+        );
+        allow list: if isValidId(complaintId) && request.auth != null && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/complaints/$(complaintId)) &&
+            get(/databases/$(database)/documents/complaints/$(complaintId)).data.authorId == request.auth.uid
+          )
+        );
+        allow create: if isValidId(complaintId) &&
+          photoId in ['photo_1', 'photo_2', 'photo_3', 'photo_4'] &&
+          isValidPhoto(request.resource.data) &&
+          request.resource.data.createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/complaints/$(complaintId)) &&
+          (
+            (
+              isSignedIn() &&
+              request.resource.data.authorId == request.auth.uid &&
+              getAfter(/databases/$(database)/documents/complaints/$(complaintId)).data.authorId == request.auth.uid
+            ) || (
+              request.auth == null &&
+              request.resource.data.authorId == 'guest_citizen' &&
+              getAfter(/databases/$(database)/documents/complaints/$(complaintId)).data.authorId == 'guest_citizen'
+            )
+          );
+        allow update: if false;
+        allow delete: if isValidId(complaintId) && isAdmin();
+      }
+    }
+
+    // 4. Real-Time Water Quality Observations (Bangalore South Urban)
+    match /observations/{observationId} {
+      function isValidObservation(d) {
+        return d.keys().hasAll([
+            'localityId', 'localityName', 'authorId', 'observerName', 'waterSource',
+            'ph', 'tds', 'turbidity', 'residualChlorine', 'visibility',
+            'createdAt', 'updatedAt'
+          ]) &&
+          d.keys().hasOnly([
+            'localityId', 'localityName', 'authorId', 'observerName', 'waterSource',
+            'ph', 'tds', 'turbidity', 'residualChlorine', 'notes', 'verified', 'visibility',
+            'createdAt', 'updatedAt'
+          ]) &&
+          d.localityId is string && d.localityId.size() >= 1 && d.localityId.size() <= 64 &&
+          d.localityName is string && d.localityName.size() >= 2 && d.localityName.size() <= 80 &&
+          d.authorId is string && d.authorId.size() >= 1 && d.authorId.size() <= 128 &&
+          d.observerName is string && d.observerName.size() >= 2 && d.observerName.size() <= 80 &&
+          d.waterSource is string && d.waterSource.size() >= 2 && d.waterSource.size() <= 64 &&
+          d.ph is number && d.ph >= 0 && d.ph <= 14 &&
+          d.tds is number && d.tds >= 0 && d.tds <= 5000 &&
+          d.turbidity is number && d.turbidity >= 0 && d.turbidity <= 100 &&
+          d.residualChlorine is number && d.residualChlorine >= 0 && d.residualChlorine <= 5 &&
+          (!('notes' in d) || (d.notes is string && d.notes.size() <= 500)) &&
+          (!('verified' in d) || d.verified is bool) &&
+          d.visibility == 'public' &&
+          d.createdAt is timestamp &&
+          d.updatedAt is timestamp;
+      }
+
+      allow get: if isValidId(observationId) && (
+        resource.data.visibility == 'public' ||
+        (request.auth != null && resource.data.authorId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.visibility == 'public' ||
+        (request.auth != null && resource.data.authorId == request.auth.uid) ||
+        isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(observationId) &&
+        isValidObservation(request.resource.data) &&
+        request.resource.data.authorId == request.auth.uid &&
+        !('verified' in request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(observationId) &&
+        isValidObservation(request.resource.data) &&
+        request.resource.data.authorId == resource.data.authorId &&
+        request.resource.data.localityId == resource.data.localityId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        (isAdmin() || request.auth.uid == resource.data.authorId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notes', 'updatedAt']);
+      allow delete: if isValidId(observationId) && (
+        isAdmin() ||
+        (isSignedIn() && request.auth.uid == resource.data.authorId)
+      );
+    }
+
+    // 5. Live Water Quality Advisories (Admin Managed)
+    match /alerts/{alertId} {
+      function isValidAlert(d) {
+        return d.keys().hasAll([
+            'title', 'localityId', 'localityName', 'severity', 'summary',
+            'precaution', 'active', 'authorId', 'createdAt', 'updatedAt'
+          ]) &&
+          d.keys().hasOnly([
+            'title', 'localityId', 'localityName', 'severity', 'summary',
+            'precaution', 'active', 'authorId', 'createdAt', 'updatedAt'
+          ]) &&
+          d.title is string && d.title.size() >= 5 && d.title.size() <= 140 &&
+          d.localityId is string && d.localityId.size() >= 1 && d.localityId.size() <= 64 &&
+          d.localityName is string && d.localityName.size() >= 2 && d.localityName.size() <= 80 &&
+          d.severity in ['Advisory', 'Caution', 'Maintenance'] &&
+          d.summary is string && d.summary.size() >= 10 && d.summary.size() <= 600 &&
+          d.precaution is string && d.precaution.size() >= 10 && d.precaution.size() <= 400 &&
+          d.active is bool &&
+          d.authorId is string && d.authorId.size() >= 1 && d.authorId.size() <= 128 &&
+          d.createdAt is timestamp &&
+          d.updatedAt is timestamp;
+      }
+
+      allow get: if isValidId(alertId) && (resource.data.active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(alertId) &&
+        isValidAlert(request.resource.data) &&
+        request.resource.data.authorId == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(alertId) &&
+        isValidAlert(request.resource.data) &&
+        request.resource.data.authorId == resource.data.authorId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'severity', 'summary', 'precaution', 'active', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(alertId);
+    }
+
+    // 6. Shared Public Site Content (About Page text synced across all devices)
+    match /siteContent/{docId} {
+      function isValidAboutContent(d) {
+        return d.keys().hasAll(['heading', 'body', 'updatedBy', 'updatedAt']) &&
+          d.keys().hasOnly(['heading', 'body', 'updatedBy', 'updatedAt']) &&
+          d.heading is string && d.heading.size() <= 160 &&
+          d.body is string && d.body.size() <= 4000 &&
+          d.updatedBy is string && d.updatedBy.size() >= 1 && d.updatedBy.size() <= 128 &&
+          d.updatedAt is timestamp;
+      }
+
+      allow get: if docId == 'about';
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+        docId == 'about' &&
+        isValidAboutContent(request.resource.data) &&
+        request.resource.data.updatedBy == request.auth.uid &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 7. Shared Team Member Profiles & Portraits (member_1 .. member_4 synced across all devices)
+    match /teamMembers/{memberId} {
+      function isValidTeamMember(d) {
+        return d.keys().hasAll(['slot', 'name', 'role', 'phone', 'email', 'photoDataUrl', 'updatedBy', 'updatedAt']) &&
+          d.keys().hasOnly(['slot', 'name', 'role', 'phone', 'email', 'photoDataUrl', 'updatedBy', 'updatedAt']) &&
+          d.slot is int && d.slot >= 1 && d.slot <= 4 &&
+          d.name is string && d.name.size() <= 80 &&
+          d.role is string && d.role.size() <= 80 &&
+          d.phone is string && d.phone.size() <= 25 &&
+          d.email is string && d.email.size() <= 160 &&
+          d.photoDataUrl is string && d.photoDataUrl.size() <= 250000 &&
+          (d.photoDataUrl == '' ||
+            (d.photoDataUrl.size() >= 22 && d.photoDataUrl[0:11] == 'data:image/') ||
+            (d.photoDataUrl.size() <= 300 && d.photoDataUrl.matches('^/assets/aistudio/[A-Za-z0-9._-]+$'))) &&
+          d.updatedBy is string && d.updatedBy.size() >= 1 && d.updatedBy.size() <= 128 &&
+          d.updatedAt is timestamp;
+      }
+
+      allow get, list: if true;
+      allow create, update: if isAdmin() &&
+        memberId in ['member_1', 'member_2', 'member_3', 'member_4'] &&
+        isValidTeamMember(request.resource.data) &&
+        request.resource.data.updatedBy == request.auth.uid &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() && memberId in ['member_1', 'member_2', 'member_3', 'member_4'];
+    }
+  }
+}

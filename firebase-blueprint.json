@@ -1,0 +1,550 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile for a registered Bangalore South Urban citizen or administrator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "localityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["citizen", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "localityId", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted RBAC administrator registry document keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "WaterComplaint": {
+      "title": "WaterComplaint",
+      "description": "Publicly trackable water quality complaint for a Bangalore South Urban locality (PII isolated in privateContact subcollection).",
+      "type": "object",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z ]+$"
+        },
+        "localityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "localityName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "taluk": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "assignedDepartment": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "waterSource": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "affectedHouseholds": {
+          "type": "integer"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 5000
+        },
+        "evidenceNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Under Review", "Resolved"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceCode",
+        "authorId",
+        "reporterName",
+        "localityId",
+        "localityName",
+        "taluk",
+        "district",
+        "category",
+        "assignedDepartment",
+        "urgency",
+        "waterSource",
+        "affectedHouseholds",
+        "description",
+        "status",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ComplaintPrivateContact": {
+      "title": "ComplaintPrivateContact",
+      "description": "Isolated PII subcollection storing reporter 10-digit phone, optional 10-digit alternate phone, email, and residential address accessible only to the complaint owner or admin.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{10}$"
+        },
+        "altPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{10}$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "contactInfo": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["authorId", "phone", "email", "address", "createdAt"]
+    },
+    "WaterObservation": {
+      "title": "WaterObservation",
+      "description": "Real-time physico-chemical drinking water observation recorded for a Bangalore South Urban locality.",
+      "type": "object",
+      "properties": {
+        "localityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "localityName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "observerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "waterSource": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "ph": {
+          "type": "number"
+        },
+        "tds": {
+          "type": "number"
+        },
+        "turbidity": {
+          "type": "number"
+        },
+        "residualChlorine": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "localityId",
+        "localityName",
+        "authorId",
+        "observerName",
+        "waterSource",
+        "ph",
+        "tds",
+        "turbidity",
+        "residualChlorine",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WaterAdvisory": {
+      "title": "WaterAdvisory",
+      "description": "Live water quality advisory published by portal administrators for Bangalore South Urban residents.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 140
+        },
+        "localityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "localityName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Advisory", "Caution", "Maintenance"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "precaution": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "localityId",
+        "localityName",
+        "severity",
+        "summary",
+        "precaution",
+        "active",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OfficialAllowlist": {
+      "title": "OfficialAllowlist",
+      "description": "Authorized BWSSB and municipal official email allowlist granting access to the Official Admin Portal.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "officerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "designation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "division": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "officerName", "designation", "division", "addedBy", "grantedAt"]
+    },
+    "ComplaintPhoto": {
+      "title": "ComplaintPhoto",
+      "description": "Compressed evidence photo attached to a citizen water complaint, viewable only by the complaint author and authorized officials.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 22,
+          "maxLength": 220000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["authorId", "fileName", "dataUrl", "createdAt"]
+    },
+    "AboutPageContent": {
+      "title": "AboutPageContent",
+      "description": "Shared About page heading and mission copy published to Firestore so all visitors and teammates see updates across devices.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["heading", "body", "updatedBy", "updatedAt"]
+    },
+    "TeamMemberCard": {
+      "title": "TeamMemberCard",
+      "description": "Shared team member profile and portrait photo displayed on the About page across all devices.",
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 25
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "photoDataUrl": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slot", "name", "role", "phone", "email", "photoDataUrl", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated by owner UID and admin access."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator role documents keyed by Firebase Auth UID."
+    },
+    "/officials/{emailId}": {
+      "schema": { "$ref": "#/entities/OfficialAllowlist" },
+      "description": "Authorized BWSSB and municipal official email allowlist keyed by lowercase email address."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/WaterComplaint" },
+      "description": "Real-time citizen water quality complaints with status tracking (Pending, Under Review, Resolved)."
+    },
+    "/complaints/{complaintId}/privateContact/{contactId}": {
+      "schema": { "$ref": "#/entities/ComplaintPrivateContact" },
+      "description": "PII-isolated contact record linked to a complaint, readable only by the complaint author or admin."
+    },
+    "/complaints/{complaintId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/ComplaintPhoto" },
+      "description": "Compressed citizen evidence photos linked to a complaint, readable only by the complaint author or authorized officials."
+    },
+    "/observations/{observationId}": {
+      "schema": { "$ref": "#/entities/WaterObservation" },
+      "description": "Real-time physico-chemical drinking water observations for Bangalore South Urban localities."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/WaterAdvisory" },
+      "description": "Live water quality advisories published by administrators for Bangalore South Urban localities."
+    },
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/AboutPageContent" },
+      "description": "Shared public portal content such as the About page heading and mission statement."
+    },
+    "/teamMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMemberCard" },
+      "description": "Shared team member cards (member_1 through member_4) with portraits and contacts visible across all devices."
+    }
+  }
+}
