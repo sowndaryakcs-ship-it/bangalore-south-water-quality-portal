@@ -132,6 +132,10 @@ async function startServer() {
 
       const referenceCode = String(body.referenceCode || '').trim().slice(0, 48);
       const reporterName = String(body.reporterName || '').trim().slice(0, 80);
+      const address =
+        typeof body.address === 'string' && body.address.trim().length > 0
+          ? body.address.trim().slice(0, 300)
+          : undefined;
       const localityId = String(body.localityId || '').trim().slice(0, 64);
       const localityName = String(body.localityName || '').trim().slice(0, 80);
       const category = String(body.category || '').trim().slice(0, 80);
@@ -156,6 +160,7 @@ async function startServer() {
       const created = await createComplaintRecord(dbUser.id, {
         referenceCode,
         reporterName,
+        address,
         localityId,
         localityName,
         taluk: typeof body.taluk === 'string' ? body.taluk.trim().slice(0, 64) : undefined,

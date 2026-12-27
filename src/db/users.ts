@@ -104,6 +104,7 @@ export async function getComplaintsForFirebaseUid(uid: string) {
         id: complaints.id,
         referenceCode: complaints.referenceCode,
         reporterName: complaints.reporterName,
+        address: complaints.address,
         localityId: complaints.localityId,
         localityName: complaints.localityName,
         taluk: complaints.taluk,
@@ -133,6 +134,7 @@ export async function getComplaintsForFirebaseUid(uid: string) {
 export interface CreateComplaintSqlInput {
   referenceCode: string;
   reporterName: string;
+  address?: string;
   localityId: string;
   localityName: string;
   taluk?: string;
@@ -156,6 +158,7 @@ export async function createComplaintRecord(
         referenceCode: input.referenceCode,
         userId,
         reporterName: input.reporterName,
+        address: input.address || null,
         localityId: input.localityId,
         localityName: input.localityName,
         taluk: input.taluk || null,

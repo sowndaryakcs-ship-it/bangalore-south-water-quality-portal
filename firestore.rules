@@ -183,12 +183,14 @@ service cloud.firestore {
         );
       allow delete: if isValidId(complaintId) && isAdmin();
 
-      // 3a. Master Gate + Atomicity Guarantee PII Subcollection (phone, altPhone, email, address)
+      // 3a. Master Gate + Atomicity Guarantee PII Subcollection (referenceCode, reporterName, phone, altPhone, email, address)
       match /privateContact/{contactId} {
         function isValidPrivateContact(d) {
           return d.keys().hasAll(['authorId', 'phone', 'email', 'address', 'createdAt']) &&
-            d.keys().hasOnly(['authorId', 'phone', 'altPhone', 'email', 'address', 'contactInfo', 'createdAt']) &&
+            d.keys().hasOnly(['authorId', 'referenceCode', 'reporterName', 'phone', 'altPhone', 'email', 'address', 'contactInfo', 'createdAt']) &&
             d.authorId is string && d.authorId.size() >= 1 && d.authorId.size() <= 128 &&
+            (!('referenceCode' in d) || (d.referenceCode is string && d.referenceCode.size() >= 6 && d.referenceCode.size() <= 32 && d.referenceCode.matches('^[A-Z0-9\\-]+$'))) &&
+            (!('reporterName' in d) || (d.reporterName is string && d.reporterName.size() >= 2 && d.reporterName.size() <= 80 && d.reporterName.matches('^[A-Za-z ]+$'))) &&
             d.phone is string && d.phone.size() == 10 && d.phone.matches('^[0-9]{10}$') &&
             (!('altPhone' in d) || (d.altPhone is string && d.altPhone.size() == 10 && d.altPhone.matches('^[0-9]{10}$'))) &&
             d.email is string && d.email.size() >= 5 && d.email.size() <= 160 &&
@@ -208,8 +210,12 @@ service cloud.firestore {
         allow create: if isValidId(complaintId) &&
           contactId == 'details' &&
           isValidPrivateContact(request.resource.data) &&
+          'referenceCode' in request.resource.data &&
+          'reporterName' in request.resource.data &&
           request.resource.data.createdAt == request.time &&
           existsAfter(/databases/$(database)/documents/complaints/$(complaintId)) &&
+          request.resource.data.referenceCode == getAfter(/databases/$(database)/documents/complaints/$(complaintId)).data.referenceCode &&
+          request.resource.data.reporterName == getAfter(/databases/$(database)/documents/complaints/$(complaintId)).data.reporterName &&
           (
             (
               isSignedIn() &&
@@ -227,6 +233,8 @@ service cloud.firestore {
           isValidPrivateContact(request.resource.data) &&
           request.resource.data.authorId == resource.data.authorId &&
           request.resource.data.createdAt == resource.data.createdAt &&
+          (!('referenceCode' in resource.data) || request.resource.data.referenceCode == resource.data.referenceCode) &&
+          (!('reporterName' in resource.data) || request.resource.data.reporterName == resource.data.reporterName) &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'altPhone', 'email', 'address', 'contactInfo']);
         allow delete: if isValidId(complaintId) && isValidId(contactId) && isAdmin();
       }

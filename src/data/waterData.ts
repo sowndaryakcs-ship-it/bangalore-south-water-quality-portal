@@ -79,6 +79,8 @@ export interface LiveComplaint {
 }
 
 export interface PrivateComplaintContact {
+  referenceCode?: string;
+  reporterName?: string;
   phone?: string;
   altPhone?: string;
   email?: string;

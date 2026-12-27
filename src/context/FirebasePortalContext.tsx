@@ -1138,6 +1138,8 @@ export const FirebasePortalProvider: React.FC<{ children: React.ReactNode }> = (
       const contactRef = doc(db, 'complaints', complaintId, 'privateContact', 'details');
       const privatePayload: Record<string, unknown> = {
         authorId,
+        referenceCode,
+        reporterName: cleanName,
         phone: cleanPhone,
         email: input.email.trim().slice(0, 160),
         address: input.address.trim().slice(0, 300),
@@ -1178,6 +1180,7 @@ export const FirebasePortalProvider: React.FC<{ children: React.ReactNode }> = (
           body: JSON.stringify({
             referenceCode,
             reporterName: String(sanitizedPayload.reporterName),
+            address: String(privatePayload.address),
             localityId: input.localityId,
             localityName: String(sanitizedPayload.localityName),
             taluk: String(sanitizedPayload.taluk),
@@ -1420,6 +1423,8 @@ export const FirebasePortalProvider: React.FC<{ children: React.ReactNode }> = (
         if (!snap.exists()) return null;
         const d = snap.data();
         return {
+          referenceCode: d.referenceCode ? String(d.referenceCode) : undefined,
+          reporterName: d.reporterName ? String(d.reporterName) : undefined,
           phone: d.phone ? String(d.phone) : undefined,
           altPhone: d.altPhone ? String(d.altPhone) : undefined,
           email: d.email ? String(d.email) : undefined,

@@ -43,6 +43,7 @@ export const complaints = pgTable('complaints', {
     .references(() => users.id)
     .notNull(),
   reporterName: text('reporter_name').notNull(),
+  address: text('address'),
   localityId: text('locality_id').notNull(),
   localityName: text('locality_name').notNull(),
   taluk: text('taluk'),
